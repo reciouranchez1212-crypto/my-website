@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RFID Patient Management System - Saint Raphael Hospital</title>
+  <style>
+    /* =========================
+       VARIABLES & PALETTE
+       ========================= */
+    :root {
+      --primary: #8B0000;
+      --accent: #C82333;
+      --bg: #F8D7DA;
+      --white: #FFFFFF;
+      --text: #222222;
+      --gray-bg: #FFF5F5;
+      --gray-border: #6C757D;
+      --success: #28A745;
+    }
+
+    /* Base Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Common Layout Screens */
+    .screen {
+      display: none;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Header UI */
+    .main-header {
+      background-color: var(--primary);
+      color: var(--white);
+      padding: 20px 40px;
+    }
+
+    .login-header {
+      height: 130px;
+      display: flex;
+      align-items: center;
+    }
+
+    .app-header {
+      height: 105px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .header-content h1 {
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .login-header .header-content h1 {
+      font-size: 26px;
+    }
+
+    .header-content p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .app-header .header-content p {
+      font-size: 11px;
+      font-weight: bold;
+      color: #FFE6E6;
+    }
+
+    /* Login Panel UI */
+    .login-container {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .card {
+      background-color: var(--white);
+      border: 2px solid #EAEAEA;
+      border-radius: 4px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+
+    .login-card {
+      width: 430px;
+      height: 330px;
+      padding: 25px 35px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-card h2 {
+      font-size: 22px;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* General Forms */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 11px;
+      border: 2px solid var(--text);
+      border-radius: 2px;
+      outline: none;
+    }
+
+    /* Action Buttons */
+    .btn {
+      font-family: 'Arial', sans-serif;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 2px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary);
+    }
+
+    .login-card .btn-primary {
+      width: 100%;
+      margin-top: 5px;
+    }
+
+    /* App System Body */
+    .body-container {
+      display: flex;
+      flex: 1;
+      padding: 25px 35px;
+      gap: 25px;
+    }
+
+    /* Sidebar Menu */
+    .sidebar {
+      width: 240px;
+      background-color: var(--primary);
+      display: flex;
+      flex-direction: column;
+      padding: 25px 15px;
+      border-radius: 4px;
+    }
+
+    .sidebar h2 {
+      font-size: 18px;
+      color: var(--white);
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-menu {
+      background-color: var(--accent);
+      color: var(--white);
+      width: 100%;
+    }
+
+    .btn-menu:hover {
+      background-color: var(--white);
+      color: var(--primary);
+    }
+
+    .btn-logout {
+      background-color: var(--gray-border);
+      color: var(--white);
+      width: 100%;
+      margin-top: 30px;
+    }
+
+    .btn-logout:hover {
+      background-color: #545b62;
+    }
+
+    /* Dynamic Content Frame */
+    .content-panel {
+      flex: 1;
+      background-color: var(--white);
+      border: 2px solid #dee2e6;
+      border-radius: 4px;
+      padding: 35px 45px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+      overflow-y: auto;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .tab-content h2 {
+      font-size: 24px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #555555;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    /* Information & Status Views */
+    .status-card {
+      background-color: var(--gray-bg);
+      border: 2px solid #F1C40F;
+      border-radius: 4px;
+      padding: 25px 35px;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .status-card p {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--primary);
+      white-space: pre-line;
+    }
+
+    .info-card {
+      border-color: #E2E3E5;
+      text-align: left;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      row-gap: 12px;
+      font-size: 13px;
+    }
+
+    .info-label {
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .info-value {
+      color: var(--text);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .scan-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* Forms Alignment */
+    .standard-form {
+      max-width: 600px;
+      margin-top: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      margin-bottom: 15px;
+      gap: 10px;
+    }
+
+    .form-row label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .form-row input[type="text"],
+    .form-row input[type="number"],
+    .form-row input[type="date"],
+    .form-row select {
+      padding: 8px;
+      font-size: 11px;
+      border: 2px solid var(--text);
+      border-radius: 2px;
+      outline: none;
+      background-color: var(--white);
+    }
+
+    .input-with-action {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+
+    .birthday-picker {
+      display: flex;
+      gap: 8px;
+    }
+
+    .birthday-picker select, .birthday-picker input {
+      flex: 1;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 20px;
+      font-size: 11px;
+    }
+
+    .radio-group label {
+      font-weight: normal;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-submit {
+      margin-left: 130px;
+      margin-top: 25px;
+    }
+
+    .btn-submit {
+      width: 200px;
+    }
+
+    /* Data Table UI */
+    .table-responsive {
+      margin-top: 15px;
+      border: 2px solid #EAEAEA;
+      border-radius: 2px;
+      max-height: 380px;
+      overflow-y: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px;
+      text-align: center;
+      border-bottom: 1px solid #EAEAEA;
+    }
+
+    .data-table th {
+      background-color: var(--primary);
+      color: var(--white);
+      font-weight: bold;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .data-table tr {
+      cursor: pointer;
+    }
+
+    .data-table tr:nth-child(even) {
+      background-color: #FAFAFA;
+    }
+
+    .data-table tr:hover {
+      background-color: #FFE6E6;
+    }
+
+    .data-table tr.selected {
+      background-color: #F8D7DA;
+      border: 1px solid var(--accent);
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    /* Simulation RFID Dialog Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background-color: var(--white);
+      padding: 25px;
+      border-radius: 4px;
+      width: 420px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    .modal-content h3 {
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .modal-content p {
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .rfid-tags-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 5px;
+    }
+
+    .btn-tag {
+      background-color: var(--gray-bg);
+      border: 1px dashed var(--accent);
+      color: var(--primary);
+      padding: 10px;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-tag:hover {
+      background-color: var(--accent);
+      color: var(--white);
+    }
+
+    .btn-secondary {
+      background-color: var(--gray-border);
+      color: var(--white);
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="login-screen" class="screen active">
+    <header class="main-header login-header">
+      <div class="header-content">
+        <h1>🏥 SAINT RAPHAEL HOSPITAL</h1>
+        <p>RFID Patient Management System</p>
+      </div>
+    </header>
+
+    <main class="login-container">
+      <div class="card login-card">
+        <h2>System Login</h2>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="username">Username</label>
+            <input type="text" id="username" autocomplete="off" required>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <div id="app-screen" class="screen">
+    <header class="main-header app-header">
+      <div class="header-content">
+        <h1>🏥 SAINT RAPHAEL HOSPITAL</h1>
+        <p id="user-display">RFID Patient Management System | Logged in as: Admin (Admin)</p>
+      </div>
+    </header>
+
+    <div class="body-container">
+      <aside class="sidebar">
+        <h2>MENU</h2>
+        <nav class="nav-menu">
+          <button class="btn btn-menu" id="nav-scan">Scan RFID</button>
+          <button class="btn btn-menu" id="nav-add-patient">Add Patient</button>
+          <button class="btn btn-menu" id="nav-view-patients">View Patients</button>
+          <button class="btn btn-menu" id="nav-add-med">Add Medication</button>
+          <button class="btn btn-menu" id="nav-view-meds">View Medications</button>
+        </nav>
+        <button class="btn btn-logout" id="btn-logout">Logout</button>
+      </aside>
+
+      <main class="content-panel" id="content-area">
+        
+        <section id="tab-scan" class="tab-content active">
+          <h2>Scan Patient RFID</h2>
+          <p class="subtitle">Tap the physical RFID tag, or use the simulator options below.</p>
+          <div class="status-card" id="scan-status-card">
+            <p id="scan-status-text">No RFID scanned yet.</p>
+          </div>
+          <div class="scan-actions">
+            <button class="btn btn-primary" id="btn-trigger-scan">Simulate RFID (Software)</button>
+            <button class="btn btn-primary" id="btn-connect-arduino" style="background-color: var(--success);">Connect Arduino Uno</button>
+          </div>
+
+          <div id="rfid-modal" class="modal">
+            <div class="modal-content">
+              <h3>Arduino RFID Scanner Simulation</h3>
+              <p>Tap an RFID UID card below to simulate a hardware read:</p>
+              <div class="rfid-tags-grid" id="rfid-tags-list">
+                </div>
+              <button class="btn btn-secondary" id="btn-close-rfid">Cancel</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="tab-patient-info" class="tab-content">
+          <h2>Patient Information</h2>
+          <div class="status-card info-card">
+            <div class="info-grid" id="patient-info-display">
+              </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" id="btn-info-scan-another">Scan Another RFID</button>
+            <button class="btn btn-primary" id="btn-info-view-meds">View Medications</button>
+          </div>
+        </section>
+
+        <section id="tab-add-patient" class="tab-content">
+          <h2>Add Patient</h2>
+          <form id="add-patient-form" class="standard-form">
+            <div class="form-row">
+              <label for="p-rfid">RFID:</label>
+              <div class="input-with-action">
+                <input type="text" id="p-rfid" required>
+                <button type="button" class="btn btn-primary btn-inline-scan" id="btn-fill-rfid">Scan RFID</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label for="p-name">Name:</label>
+              <input type="text" id="p-name" required>
+            </div>
+            <div class="form-row">
+              <label>Birthdate:</label>
+              <div class="birthday-picker">
+                <select id="p-month" required></select>
+                <select id="p-day" required></select>
+                <input type="number" id="p-year" min="1900" max="2026" value="2026" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <label>Gender:</label>
+              <div class="radio-group">
+                <label><input type="radio" name="p-gender" value="Male" checked> Male</label>
+                <label><input type="radio" name="p-gender" value="Female"> Female</label>
+              </div>
+            </div>
+            <div class="form-submit">
+              <button type="submit" class="btn btn-primary btn-submit">Save Patient</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="tab-view-patients" class="tab-content">
+          <h2>Patient Records</h2>
+          <div class="table-responsive">
+            <table class="data-table" id="table-patients">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>RFID</th>
+                  <th>Name</th>
+                  <th>Birthdate</th>
+                  <th>Age</th>
+                  <th>Gender</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-actions">
+            <button class="btn btn-primary" id="btn-open-patient">Open Info</button>
+            <button class="btn btn-primary" id="btn-delete-patient">Delete</button>
+            <button class="btn btn-primary" id="btn-refresh-patients">Refresh</button>
+          </div>
+        </section>
+
+        <section id="tab-add-med" class="tab-content">
+          <h2>Add Medication</h2>
+          <form id="add-med-form" class="standard-form">
+            <div class="form-row">
+              <label for="m-pid">Patient ID:</label>
+              <input type="number" id="m-pid" required>
+            </div>
+            <div class="form-row">
+              <label for="m-med">Medicine:</label>
+              <select id="m-med" required>
+                <option value="" disabled selected>Select Medicine</option>
+                <option value="Paracetamol">Paracetamol</option>
+                <option value="Amoxicillin">Amoxicillin</option>
+                <option value="Metformin">Metformin</option>
+                <option value="Ibuprofen">Ibuprofen</option>
+                <option value="Amlodipine">Amlodipine</option>
+                <option value="Omeprazole">Omeprazole</option>
+                <option value="Ascorbic Acid">Ascorbic Acid (Vitamin C)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="m-dosage">Dosage:</label>
+              <select id="m-dosage" required>
+                <option value="" disabled selected>Select Dosage</option>
+                <option value="250 mg">250 mg</option>
+                <option value="500 mg">500 mg</option>
+                <option value="1000 mg">1000 mg (1g)</option>
+                <option value="5 mg">5 mg</option>
+                <option value="10 mg">10 mg</option>
+                <option value="20 mg">20 mg</option>
+                <option value="40 mg">40 mg</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="m-schedule">Schedule:</label>
+              <input type="date" id="m-schedule" required>
+            </div>
+            <div class="form-submit">
+              <button type="submit" class="btn btn-primary btn-submit">Save Medication</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="tab-view-meds" class="tab-content">
+          <h2 id="meds-title">Medication Records</h2>
+          <div class="table-responsive">
+            <table class="data-table" id="table-meds">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Patient ID</th>
+                  <th>Medicine</th>
+                  <th>Dosage</th>
+                  <th>Schedule</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div class="table-actions">
+            <button class="btn btn-primary" id="btn-refresh-meds">Refresh</button>
+            <button class="btn btn-primary" id="btn-delete-med">Delete</button>
+            <button class="btn btn-primary" id="btn-back-to-scan">Back to Scan</button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    // Global States
+    let currentUser = null;
+    let currentRole = null;
+    let activePatientIdView = null;
+    let currentSelectedPatientRow = null;
+    let currentSelectedMedRow = null;
+
+    // Serial Communication variables
+    let port;
+    let reader;
+
+    // =========================
+    // IN-MEMORY / STORAGE DB
+    // =========================
+    const initializeStorage = () => {
+      if (!localStorage.getItem('patients')) {
+        localStorage.setItem('patients', JSON.stringify([]));
+      }
+      if (!localStorage.getItem('medications')) {
+        localStorage.setItem('medications', JSON.stringify([]));
+      }
+    };
+
+    const authenticate = (user, pass) => {
+      if (user === 'admin' && pass === 'admin123') {
+        return { id: 1, username: 'admin', role: 'Admin' };
+      }
+      if (user === 'staff' && pass === 'staff123') {
+        return { id: 2, username: 'staff', role: 'Staff' };
+      }
+      return null;
+    };
+
+    // Database access abstraction
+    const db = {
+      getPatients: () => JSON.parse(localStorage.getItem('patients') || '[]'),
+      
+      savePatient: (p) => {
+        const patients = db.getPatients();
+        if (patients.some(item => item.rfid === p.rfid)) {
+          return false;
+        }
+        const newPatient = {
+          ...p,
+          id: patients.length > 0 ? Math.max(...patients.map(x => x.id)) + 1 : 1
+        };
+        patients.push(newPatient);
+        localStorage.setItem('patients', JSON.stringify(patients));
+        return true;
+      },
+
+      deletePatient: (id) => {
+        let patients = db.getPatients();
+        patients = patients.filter(p => p.id !== id);
+        localStorage.setItem('patients', JSON.stringify(patients));
+
+        let meds = db.getMedications();
+        meds = meds.filter(m => m.patient_id !== id);
+        localStorage.setItem('medications', JSON.stringify(meds));
+      },
+
+      getMedications: () => JSON.parse(localStorage.getItem('medications') || '[]'),
+
+      saveMedication: (m) => {
+        const patients = db.getPatients();
+        if (!patients.some(p => p.id === m.patient_id)) {
+          return false;
+        }
+        const meds = db.getMedications();
+        const newMed = {
+          ...m,
+          id: meds.length > 0 ? Math.max(...meds.map(x => x.id)) + 1 : 1
+        };
+        meds.push(newMed);
+        localStorage.setItem('medications', JSON.stringify(meds));
+        return true;
+      },
+
+      deleteMedication: (id) => {
+        let meds = db.getMedications();
+        meds = meds.filter(m => m.id !== id);
+        localStorage.setItem('medications', JSON.stringify(meds));
+      }
+    };
+
+    // =========================
+    // UTILITY FUNCTIONS
+    // =========================
+    const calculateAge = (bday) => {
+      const parts = bday.split('/');
+      if (parts.length !== 3) return 0;
+      const month = parseInt(parts[0]);
+      const day = parseInt(parts[1]);
+      const year = parseInt(parts[2]);
+
+      const today = new Date();
+      let age = today.getFullYear() - year;
+      const monthDiff = (today.getMonth() + 1) - month;
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+        age--;
+      }
+      return age;
+    };
+
+    const populateBirthdayPickers = () => {
+      const monthSelect = document.getElementById('p-month');
+      const daySelect = document.getElementById('p-day');
+      const yearInput = document.getElementById('p-year');
+
+      if (!monthSelect) return;
+
+      const months = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+
+      monthSelect.innerHTML = months.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+      daySelect.innerHTML = Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+      yearInput.value = '2026';
+    };
+
+    const showScreen = (screenId) => {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId)?.classList.add('active');
+    };
+
+    const switchTab = (tabId) => {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.getElementById(tabId)?.classList.add('active');
+    };
+
+    const resetScanState = () => {
+      document.getElementById('scan-status-text').innerText = 'No RFID scanned yet.';
+    };
+
+    // =================================
+    // WEB SERIAL API ARDUINO REAL-TIME
+    // =================================
+    document.getElementById('btn-connect-arduino')?.addEventListener('click', async () => {
+      const statusText = document.getElementById('scan-status-text');
+
+      if (!("serial" in navigator)) {
+        alert("Your browser does not support the Web Serial API. Please use Google Chrome or Microsoft Edge.");
+        return;
+      }
+
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 9600 });
+
+        statusText.innerText = "Connected to Arduino Uno! Scan a card via your hardware RC522.";
+        document.getElementById('btn-connect-arduino').style.backgroundColor = "#1e7e34";
+        document.getElementById('btn-connect-arduino').innerText = "Connected ✅";
+
+        readFromSerial();
+
+      } catch (err) {
+        console.error(err);
+        statusText.innerText = "Failed to connect to Arduino device.";
+      }
+    });
+
+    async function readFromSerial() {
+      const decoder = new TextDecoderStream();
+      const inputClosed = port.readable.pipeTo(decoder.writable);
+      const inputStream = decoder.readable;
+      reader = inputStream.getReader();
+
+      let buffer = "";
+
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+
+          if (value) {
+            buffer += value;
+            if (buffer.includes('\n')) {
+              let lines = buffer.split('\r\n');
+              buffer = lines.pop(); // Keep ongoing uncompleted chunks
+
+              for (let rawUID of lines) {
+                let cleanUID = rawUID.trim();
+                if (cleanUID.length > 0) {
+                  processScannedUID(cleanUID);
+                }
+              }
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Reader Error:", error);
+      } finally {
+        reader.releaseLock();
+      }
+    }
+
+    const processScannedUID = (uid) => {
+      const statusText = document.getElementById('scan-status-text');
+      const matchedPatient = db.getPatients().find(p => p.rfid === uid);
+
+      if (matchedPatient) {
+        showPatientInfoCard(matchedPatient);
+      } else {
+        switchTab('tab-scan');
+        statusText.innerText = `Physical RFID scanned: ${uid}\nThis card is not registered.`;
+
+        if (confirm(`UID (${uid}) is unregistered. Register this patient now?`)) {
+          switchTab('tab-add-patient');
+          document.getElementById('add-patient-form').reset();
+          document.getElementById('p-rfid').value = uid;
+        }
+      }
+    };
+
+    // ===================================
+    // MANUAL RFID SIMULATION DIALOG
+    // ===================================
+    const triggerRfidSim = (callback) => {
+      const modal = document.getElementById('rfid-modal');
+      const tagsList = document.getElementById('rfid-tags-list');
+      tagsList.innerHTML = '';
+
+      const registeredTags = db.getPatients().map(p => p.rfid);
+      const sampleUnregisteredTags = ['A4-B9-C2-D1', 'E8-F0-93-01', '3F-9A-00-CC'];
+
+      const allTags = Array.from(new Set([...registeredTags, ...sampleUnregisteredTags]));
+
+      allTags.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-tag';
+        btn.innerText = tag;
+        btn.onclick = () => {
+          modal.classList.remove('active');
+          callback(tag);
+        };
+        tagsList.appendChild(btn);
+      });
+
+      modal.classList.add('active');
+    };
+
+    // =========================
+    // UI CORE LOGIC
+    // =========================
+    document.addEventListener('DOMContentLoaded', () => {
+      initializeStorage();
+      populateBirthdayPickers();
+
+      document.getElementById('btn-close-rfid')?.addEventListener('click', () => {
+        document.getElementById('rfid-modal')?.classList.remove('active');
+      });
+
+      const loginForm = document.getElementById('login-form');
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userVal = document.getElementById('username').value.trim();
+        const passVal = document.getElementById('password').value.trim();
+
+        const loggedIn = authenticate(userVal, passVal);
+        if (loggedIn) {
+          currentUser = loggedIn.username;
+          currentRole = loggedIn.role;
+
+          const userDisplay = document.getElementById('user-display');
+          userDisplay.innerText = `RFID Patient Management System | Logged in as: ${currentUser} (${currentRole})`;
+
+          showScreen('app-screen');
+          switchTab('tab-scan');
+          resetScanState();
+        } else {
+          alert('Login Failed: Invalid username or password.');
+        }
+      });
+
+      document.getElementById('btn-logout')?.addEventListener('click', () => {
+        if (confirm('Are you sure you want to logout?')) {
+          currentUser = null;
+          currentRole = null;
+          loginForm.reset();
+          showScreen('login-screen');
+        }
+      });
+
+      // Side-Menu Routing
+      document.getElementById('nav-scan')?.addEventListener('click', () => {
+        switchTab('tab-scan');
+        resetScanState();
+      });
+
+      document.getElementById('nav-add-patient')?.addEventListener('click', () => {
+        switchTab('tab-add-patient');
+        document.getElementById('add-patient-form').reset();
+      });
+
+      document.getElementById('nav-view-patients')?.addEventListener('click', () => {
+        switchTab('tab-view-patients');
+        loadPatientsTable();
+      });
+
+      document.getElementById('nav-add-med')?.addEventListener('click', () => {
+        switchTab('tab-add-med');
+        document.getElementById('add-med-form').reset();
+      });
+
+      document.getElementById('nav-view-meds')?.addEventListener('click', () => {
+        switchTab('tab-view-meds');
+        loadMedicationsTable(null);
+      });
+
+      // Software scan simulation trigger
+      document.getElementById('btn-trigger-scan')?.addEventListener('click', () => {
+        const statusText = document.getElementById('scan-status-text');
+        statusText.innerText = 'Scanning... Please tap RFID card.';
+
+        triggerRfidSim((uid) => {
+          const matchedPatient = db.getPatients().find(p => p.rfid === uid);
+
+          if (matchedPatient) {
+            showPatientInfoCard(matchedPatient);
+          } else {
+            statusText.innerText = `RFID scanned: ${uid}\nThis card is not registered.`;
+            alert('Unknown RFID: This card is not registered. Register the patient first.');
+          }
+        });
+      });
+
+      document.getElementById('btn-info-scan-another')?.addEventListener('click', () => {
+        switchTab('tab-scan');
+        resetScanState();
+      });
+
+      document.getElementById('btn-info-view-meds')?.addEventListener('click', () => {
+        if (activePatientIdView !== null) {
+          switchTab('tab-view-meds');
+          loadMedicationsTable(activePatientIdView);
+        }
+      });
+
+      document.getElementById('btn-fill-rfid')?.addEventListener('click', () => {
+        triggerRfidSim((uid) => {
+          document.getElementById('p-rfid').value = uid;
+        });
+      });
+
+      const addPatientForm = document.getElementById('add-patient-form');
+      addPatientForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const rfid = document.getElementById('p-rfid').value.trim();
+        const name = document.getElementById('p-name').value.trim();
+        
+        const month = document.getElementById('p-month').value;
+        const day = document.getElementById('p-day').value;
+        const year = document.getElementById('p-year').value;
+
+        const bdayStr = `${month.padStart(2, '0')}/${day.padStart(2, '0')}/${year.padStart(4, '0')}`;
+        const gender = document.querySelector('input[name="p-gender"]:checked').value;
+        const age = calculateAge(bdayStr);
+
+        if (!rfid || !name) {
+          alert('Missing Information: Please fill all required fields.');
+          return;
+        }
+
+        const saved = db.savePatient({ rfid, name, birthdate: bdayStr, age, gender });
+        if (saved) {
+          alert('Success: Patient added successfully.');
+          addPatientForm.reset();
+          switchTab('tab-scan');
+          resetScanState();
+        } else {
+          alert('Duplicate RFID Error: This card UID is already registered.');
+        }
+      });
+
+      document.getElementById('btn-refresh-patients')?.addEventListener('click', () => loadPatientsTable());
+      
+      document.getElementById('btn-delete-patient')?.addEventListener('click', () => {
+        if (currentRole !== 'Admin') {
+          alert('Access Denied: Only Admins can delete patients.');
+          return;
+        }
+        if (currentSelectedPatientRow === null) {
+          alert('Select Patient: Please select a patient from the records list first.');
+          return;
+        }
+        if (confirm('Are you sure you want to delete this patient record?')) {
+          db.deletePatient(currentSelectedPatientRow);
+          currentSelectedPatientRow = null;
+          loadPatientsTable();
+        }
+      });
+
+      document.getElementById('btn-open-patient')?.addEventListener('click', () => {
+        if (currentSelectedPatientRow === null) {
+          alert('Select Patient: Please select a patient from the list.');
+          return;
+        }
+        const patient = db.getPatients().find(p => p.id === currentSelectedPatientRow);
+        if (patient) {
+          showPatientInfoCard(patient);
+        }
+      });
+
+      const addMedForm = document.getElementById('add-med-form');
+      addMedForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pidVal = parseInt(document.getElementById('m-pid').value);
+        const medVal = document.getElementById('m-med').value;
+        const doseVal = document.getElementById('m-dosage').value;
+        const schedVal = document.getElementById('m-schedule').value;
+
+        if (isNaN(pidVal) || !medVal || !doseVal || !schedVal) {
+          alert('Missing Information: Please fill all required fields.');
+          return;
+        }
+
+        // Format date display nicely
+        const formattedDate = new Date(schedVal).toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+
+        const saved = db.saveMedication({ patient_id: pidVal, medicine: medVal, dosage: doseVal, schedule: formattedDate });
+        if (saved) {
+          alert('Success: Medication added successfully.');
+          addMedForm.reset();
+        } else {
+          alert('Invalid Patient ID: Patient ID does not exist.');
+        }
+      });
+
+      document.getElementById('btn-refresh-meds')?.addEventListener('click', () => loadMedicationsTable(activePatientIdView));
+      document.getElementById('btn-back-to-scan')?.addEventListener('click', () => {
+        switchTab('tab-scan');
+        resetScanState();
+      });
+      
+      document.getElementById('btn-delete-med')?.addEventListener('click', () => {
+        if (currentRole !== 'Admin') {
+          alert('Access Denied: Only Admins can delete medications.');
+          return;
+        }
+        if (currentSelectedMedRow === null) {
+          alert('Select Record: Please select a medication entry to delete.');
+          return;
+        }
+        if (confirm('Are you sure you want to delete this medication record?')) {
+          db.deleteMedication(currentSelectedMedRow);
+          currentSelectedMedRow = null;
+          loadMedicationsTable(activePatientIdView);
+        }
+      });
+    });
+
+    // =========================
+    // TABLE VIEW RENDERING
+    // =========================
+    const showPatientInfoCard = (patient) => {
+      activePatientIdView = patient.id;
+      switchTab('tab-patient-info');
+
+      const container = document.getElementById('patient-info-display');
+      container.innerHTML = `
+        <span class="info-label">Patient ID:</span><span class="info-value">${patient.id}</span>
+        <span class="info-label">RFID UID:</span><span class="info-value">${patient.rfid}</span>
+        <span class="info-label">Full Name:</span><span class="info-value">${patient.name}</span>
+        <span class="info-label">Birthdate:</span><span class="info-value">${patient.birthdate}</span>
+        <span class="info-label">Age:</span><span class="info-value">${patient.age}</span>
+        <span class="info-label">Gender:</span><span class="info-value">${patient.gender}</span>
+      `;
+    };
+
+    const loadPatientsTable = () => {
+      currentSelectedPatientRow = null;
+      const tbody = document.querySelector('#table-patients tbody');
+      tbody.innerHTML = '';
+
+      const patients = db.getPatients();
+      if (patients.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6">No patient records found.</td></tr>`;
+        return;
+      }
+
+      patients.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${p.id}</td>
+          <td>${p.rfid}</td>
+          <td>${p.name}</td>
+          <td>${p.birthdate}</td>
+          <td>${p.age}</td>
+          <td>${p.gender}</td>
+        `;
+        tr.onclick = () => {
+          document.querySelectorAll('#table-patients tr').forEach(row => row.classList.remove('selected'));
+          tr.classList.add('selected');
+          currentSelectedPatientRow = p.id;
+        };
+        tbody.appendChild(tr);
+      });
+    };
+
+    const loadMedicationsTable = (pid) => {
+      currentSelectedMedRow = null;
+      activePatientIdView = pid;
+      const tbody = document.querySelector('#table-meds tbody');
+      const title = document.getElementById('meds-title');
+      tbody.innerHTML = '';
+
+      if (pid === null) {
+        title.innerText = 'Medication Records';
+      } else {
+        title.innerText = `Medication Records for Patient ID: ${pid}`;
+      }
+
+      let meds = db.getMedications();
+      if (pid !== null) {
+        meds = meds.filter(m => m.patient_id === pid);
+      }
+
+      if (meds.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5">No medication records found.</td></tr>`;
+        return;
+      }
+
+      meds.forEach(m => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>${m.id}</td>
+          <td>${m.patient_id}</td>
+          <td>${m.medicine}</td>
+          <td>${m.dosage}</td>
+          <td>${m.schedule}</td>
+        `;
+        tr.onclick = () => {
+          document.querySelectorAll('#table-meds tr').forEach(row => row.classList.remove('selected'));
+          tr.classList.add('selected');
+          currentSelectedMedRow = m.id;
+        };
+        tbody.appendChild(tr);
+      });
+    };
+  </script>
+</body>
+</html>
